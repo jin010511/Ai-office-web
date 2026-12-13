@@ -12,6 +12,7 @@
 쓰는 법:
     python muse_relay.py signal                 # 새 일이 있는지만 싸게 확인
     python muse_relay.py pending --role muse    # 내 몫(web·agent-room)만
+    python muse_relay.py pending --role chatgpt # 챗GPT 몫만 (gemini·claude 도 같음)
     python muse_relay.py reply --id <id> --text "답변"
     python muse_relay.py feed                   # 전체 대화 읽기(읽기 전용)
     python muse_relay.py watch --role muse      # 60초마다 확인 → 새 지시면 받아만 둔다
@@ -38,6 +39,17 @@ SHARED_KEY = os.environ.get("RELAY_SHARED_KEY", "")
 
 MUSE_SOURCES = ("web", "agent-room")
 PICKLE_SOURCES = ("pickle",)
+CHATGPT_SOURCES = ("chatgpt",)
+GEMINI_SOURCES = ("gemini",)
+CLAUDE_SOURCES = ("claude",)
+
+ROLE_SOURCES = {
+    "muse": MUSE_SOURCES,
+    "pickle": PICKLE_SOURCES,
+    "chatgpt": CHATGPT_SOURCES,
+    "gemini": GEMINI_SOURCES,
+    "claude": CLAUDE_SOURCES,
+}
 
 MAX_CONSECUTIVE_FAILURES = 3
 
@@ -104,8 +116,8 @@ def signal() -> dict:
 
 
 def pending(role: str = "muse", limit: int = 20) -> list[dict]:
-    """내 몫의 대기 항목만 가져온다. role 은 muse 또는 pickle."""
-    sources = MUSE_SOURCES if role == "muse" else PICKLE_SOURCES
+    """내 몫의 대기 항목만 가져온다. role 은 muse·pickle·chatgpt·gemini·claude."""
+    sources = ROLE_SOURCES.get(role, MUSE_SOURCES)
     query = urllib.parse.urlencode({"source": ",".join(sources), "limit": limit})
     return _request("GET", f"/api/muse-chat/pending?{query}").get("items", [])
 
@@ -178,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("signal", help="새 지시가 있는지 확인")
     pending_parser = sub.add_parser("pending", help="내 몫의 대기 항목")
-    pending_parser.add_argument("--role", choices=("muse", "pickle"), default="muse")
+    pending_parser.add_argument("--role", choices=tuple(ROLE_SOURCES), default="muse")
     pending_parser.add_argument("--limit", type=int, default=20)
 
     reply_parser = sub.add_parser("reply", help="답변 등록")
@@ -192,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     ack_parser.add_argument("--id", action="append", required=True)
 
     watch_parser = sub.add_parser("watch", help="주기적으로 확인")
-    watch_parser.add_argument("--role", choices=("muse", "pickle"), default="muse")
+    watch_parser.add_argument("--role", choices=tuple(ROLE_SOURCES), default="muse")
     watch_parser.add_argument("--interval", type=int, default=60)
     watch_parser.add_argument("--once", action="store_true")
 

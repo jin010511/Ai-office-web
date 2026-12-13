@@ -10,7 +10,13 @@
   var RELAY = String(CFG.RELAY_BASE_URL || "").replace(/\/+$/, "");
   var CLIENT_ID = String(CFG.GOOGLE_CLIENT_ID || "");
 
-  var KEYS = { token: "aio.token", email: "aio.email", mode: "aio.mode", turns: "aio.turns" };
+  var KEYS = {
+    token: "aio.token",
+    email: "aio.email",
+    mode: "aio.mode",
+    turns: "aio.turns",
+    actors: "aio.actors",
+  };
   var POLL_DESK_MS = 25000; // 비서실 지시: 25초 폴링
   var POLL_ROOM_MS = 28000; // 에이전트 채팅방: 28초 피드 동기화
 
@@ -19,7 +25,14 @@
     web: { key: "muse", name: "메타 뮤즈", initial: "뮤" },
     "agent-room": { key: "muse", name: "메타 뮤즈", initial: "뮤" },
     pickle: { key: "pickle", name: "피클AI", initial: "피" },
+    chatgpt: { key: "chatgpt", name: "챗GPT", initial: "G" },
+    gemini: { key: "gemini", name: "제미나이", initial: "제" },
+    claude: { key: "claude", name: "클로드", initial: "클" },
   };
+
+  var DESK_TARGETS = ["web", "pickle", "chatgpt", "gemini", "claude"];
+  var MEETING_ACTORS = ["agent-room", "pickle", "chatgpt", "gemini", "claude"];
+  var DEFAULT_ACTORS = ["agent-room", "pickle"];
 
   function $(sel) {
     return document.querySelector(sel);
@@ -43,6 +56,23 @@
     return [4, 6, 8].indexOf(raw) >= 0 ? raw : 4;
   }
 
+  /** 회의 참석자(누른 순서 유지). 2명 미만이거나 모르는 값이면 기본값. */
+  function savedActors() {
+    var raw = sessionStorage.getItem(KEYS.actors);
+    if (!raw) return DEFAULT_ACTORS.slice();
+    var parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (error) {
+      return DEFAULT_ACTORS.slice();
+    }
+    if (!Array.isArray(parsed)) return DEFAULT_ACTORS.slice();
+    var clean = parsed.filter(function (name, index) {
+      return MEETING_ACTORS.indexOf(name) >= 0 && parsed.indexOf(name) === index;
+    });
+    return clean.length >= 2 ? clean : DEFAULT_ACTORS.slice();
+  }
+
   var state = {
     token: sessionStorage.getItem(KEYS.token) || "",
     email: sessionStorage.getItem(KEYS.email) || "",
@@ -52,6 +82,7 @@
     hiddenIds: new Set(),
     mode: savedMode(),
     turns: savedTurns(),
+    actors: savedActors(),
     deskTarget: "web",
     timers: {},
     busy: false,
@@ -466,7 +497,7 @@
 
     if (!items.length) {
       chat.appendChild(
-        node("p", "chat-empty", "아래에 안건을 적으면 두 AI가 이 방에서 말해요.")
+        node("p", "chat-empty", "아래에 안건을 적으면 AI들이 이 방에서 말해요.")
       );
       return;
     }
@@ -595,7 +626,7 @@
 
     var body =
       state.mode === "meeting"
-        ? { message: message, meeting_turns: state.turns }
+        ? { message: message, meeting_turns: state.turns, participants: state.actors.slice() }
         : { message: message, source: "web" };
 
     state.busy = true;
@@ -619,21 +650,39 @@
 
   /* ───────────────────────────── 설정 UI ───────────────────────────── */
 
+  function actorNames(actors) {
+    return actors
+      .map(function (name) {
+        return (ACTORS[name] || ACTORS.web).name;
+      })
+      .join(" → ");
+  }
+
+  function applyActorChips() {
+    document.querySelectorAll("#meeting-actors .chip").forEach(function (chip) {
+      chip.classList.toggle("is-on", state.actors.indexOf(chip.dataset.actor) >= 0);
+    });
+  }
+
   function applyMode() {
     var meeting = state.mode === "meeting";
     $("#mode-once").classList.toggle("is-on", !meeting);
     $("#mode-meeting").classList.toggle("is-on", meeting);
     $("#turn-pills").hidden = !meeting;
+    $("#participants").hidden = !meeting;
 
     document.querySelectorAll(".turn-pill").forEach(function (pill) {
       pill.classList.toggle("is-on", Number(pill.dataset.turns) === state.turns);
     });
+    applyActorChips();
 
     var input = $("#room-input");
     if (meeting) {
       input.placeholder = "회의 안건을 적어 주세요 (" + state.turns + "턴)";
       $("#room-hint").textContent =
-        "안건을 보내면 메타 뮤즈 → 피클AI 순서로 " +
+        "안건을 보내면 " +
+        actorNames(state.actors) +
+        " 순서로 " +
         state.turns +
         "턴 회의를 해요. 마지막 턴에서 스스로 멈춰요.";
     } else {
@@ -663,7 +712,8 @@
     // 비서실 지시
     document.querySelectorAll("#desk-target .chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
-        state.deskTarget = chip.dataset.target === "pickle" ? "pickle" : "web";
+        var target = chip.dataset.target;
+        state.deskTarget = DESK_TARGETS.indexOf(target) >= 0 ? target : "web";
         document.querySelectorAll("#desk-target .chip").forEach(function (other) {
           other.classList.toggle("is-on", other === chip);
         });
@@ -697,6 +747,26 @@
       pill.addEventListener("click", function () {
         state.turns = Number(pill.dataset.turns);
         sessionStorage.setItem(KEYS.turns, String(state.turns));
+        applyMode();
+      });
+    });
+
+    // 회의 참석자: 누른 순서대로 발언. 2명 밑으로는 내려가지 않는다.
+    document.querySelectorAll("#meeting-actors .chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var name = chip.dataset.actor;
+        if (MEETING_ACTORS.indexOf(name) < 0) return;
+        var at = state.actors.indexOf(name);
+        if (at >= 0) {
+          if (state.actors.length <= 2) {
+            toast("회의 참석자는 2명 이상이어야 해요.");
+            return;
+          }
+          state.actors.splice(at, 1);
+        } else {
+          state.actors.push(name);
+        }
+        sessionStorage.setItem(KEYS.actors, JSON.stringify(state.actors));
         applyMode();
       });
     });

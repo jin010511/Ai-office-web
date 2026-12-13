@@ -19,6 +19,18 @@
   --pickle-line: #a9e3c6;
   --pickle-ink: #14503a;
 
+  --chatgpt-bg: #e9edf2;  /* 챗GPT = 왼쪽 회백색(초록 점) */
+  --chatgpt-line: #c9d3de;
+  --chatgpt-ink: #1f2a37;
+
+  --gemini-bg: #e6eeff;   /* 제미나이 = 왼쪽 연파랑(파란 점) */
+  --gemini-line: #b9ccff;
+  --gemini-ink: #1b3a86;
+
+  --claude-bg: #fbeee6;   /* 클로드 = 왼쪽 살구색(주황 점) */
+  --claude-line: #f0d3c2;
+  --claude-ink: #6b3416;
+
   --accent: #111827;
   --radius: 16px;
   --shadow: 0 1px 2px rgba(17, 24, 39, 0.06), 0 8px 24px rgba(17, 24, 39, 0.06);
@@ -136,7 +148,13 @@ textarea { font: inherit; }
 }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand-text strong { font-size: 15px; letter-spacing: -0.01em; }
-.brand-text span { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+.brand-text span {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .me { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .who {
@@ -148,6 +166,8 @@ textarea { font: inherit; }
   white-space: nowrap;
 }
 .ghost {
+  white-space: nowrap;
+  flex: none;
   background: rgba(255, 255, 255, 0.1);
   border: 0;
   color: #fff;
@@ -236,6 +256,9 @@ textarea:focus { border-color: #c7cdd6; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .dot-muse { background: #b79cff; }
 .dot-pickle { background: #5ed6a0; }
+.dot-chatgpt { background: #10a37f; }
+.dot-gemini { background: #4285f4; }
+.dot-claude { background: #d97757; }
 
 .cards { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 
@@ -248,6 +271,9 @@ textarea:focus { border-color: #c7cdd6; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0
 }
 .card.muse { border-left-color: #b79cff; }
 .card.pickle { border-left-color: #5ed6a0; }
+.card.chatgpt { border-left-color: #10a37f; }
+.card.gemini { border-left-color: #4285f4; }
+.card.claude { border-left-color: #d97757; }
 .card-top {
   display: flex;
   align-items: center;
@@ -351,6 +377,9 @@ textarea:focus { border-color: #c7cdd6; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0
 .avatar.me { background: var(--me); color: var(--me-ink); }
 .avatar.muse { background: var(--muse-bg); color: var(--muse-ink); }
 .avatar.pickle { background: var(--pickle-bg); color: var(--pickle-ink); }
+.avatar.chatgpt { background: var(--chatgpt-bg); color: var(--chatgpt-ink); }
+.avatar.gemini { background: var(--gemini-bg); color: var(--gemini-ink); }
+.avatar.claude { background: var(--claude-bg); color: var(--claude-ink); }
 
 .bubble-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 78%; }
 .msg.right .bubble-wrap { align-items: flex-end; }
@@ -373,6 +402,9 @@ textarea:focus { border-color: #c7cdd6; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0
 .bubble.me { background: var(--me); color: var(--me-ink); border-bottom-right-radius: 6px; }
 .bubble.muse { background: var(--muse-bg); color: var(--muse-ink); border-bottom-left-radius: 6px; }
 .bubble.pickle { background: var(--pickle-bg); color: var(--pickle-ink); border-bottom-left-radius: 6px; }
+.bubble.chatgpt { background: var(--chatgpt-bg); color: var(--chatgpt-ink); border-bottom-left-radius: 6px; }
+.bubble.gemini { background: var(--gemini-bg); color: var(--gemini-ink); border-bottom-left-radius: 6px; }
+.bubble.claude { background: var(--claude-bg); color: var(--claude-ink); border-bottom-left-radius: 6px; }
 
 .chip-turn {
   display: inline-block;
@@ -533,4 +565,23 @@ textarea:focus { border-color: #c7cdd6; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0
 @media (prefers-color-scheme: dark) {
   /* 앱은 라이트 톤 유지(노랑·민트·연보라 구분이 핵심). 대비만 살짝 올린다. */
   .chat-empty, .empty, .hint { color: #8b93a1; }
+}
+
+
+/* 회의 참석자 줄 */
+.participants { margin-top: 2px; }
+.participants .label { margin-top: 8px; }
+.label-note { font-weight: 500; color: var(--ink-3); font-size: 11px; }
+#meeting-actors .chip { padding: 6px 11px; font-size: 12.5px; }
+
+/* 화면이 낮은 폰(예: 360×640)에서는 참석자 줄을 한 줄 가로 스크롤로 접어 대화창을 넓게 둔다. */
+@media (max-height: 720px) {
+  #meeting-actors {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  #meeting-actors::-webkit-scrollbar { display: none; }
+  #meeting-actors .chip { flex: none; }
 }
