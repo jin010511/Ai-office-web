@@ -11,7 +11,11 @@
       "description": "Render 무료 플랜 — 15분 미사용 후 첫 요청은 30~50초 걸릴 수 있다."
     }
   ],
-  "security": [{ "apiKeyAuth": [] }],
+  "security": [
+    {
+      "apiKeyAuth": []
+    }
+  ],
   "paths": {
     "/api/muse-chat/pending": {
       "get": {
@@ -24,7 +28,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "쉼표로 여러 개 가능. 이 GPT는 chatgpt 를 쓴다.",
+            "description": "이 GPT는 chatgpt 를 쓴다. 다른 참석자 몫은 건드리지 않는다.",
             "schema": {
               "type": "string",
               "default": "chatgpt",
@@ -34,9 +38,7 @@
                 "pickle",
                 "chatgpt",
                 "gemini",
-                "claude",
-                "chatgpt,pickle",
-                "web,agent-room"
+                "claude"
               ]
             }
           },
@@ -45,7 +47,12 @@
             "in": "query",
             "required": false,
             "description": "최대 몇 건(1~200).",
-            "schema": { "type": "integer", "default": 20, "minimum": 1, "maximum": 200 }
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 200
+            }
           }
         ],
         "responses": {
@@ -53,13 +60,21 @@
             "description": "대기 지시 목록",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PendingResponse" }
+                "schema": {
+                  "$ref": "#/components/schemas/PendingResponse"
+                }
               }
             }
           },
-          "401": { "description": "X-API-Key 가 없거나 틀림" },
-          "422": { "description": "source 값이 허용 목록 밖" },
-          "429": { "description": "분당 요청 제한(Retry-After 초 뒤 재시도)" }
+          "401": {
+            "description": "X-API-Key 가 없거나 틀림"
+          },
+          "422": {
+            "description": "source 값이 허용 목록 밖"
+          },
+          "429": {
+            "description": "분당 요청 제한(Retry-After 초 뒤 재시도)"
+          }
         }
       }
     },
@@ -74,25 +89,40 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "schema": { "type": "integer", "default": 50, "minimum": 1, "maximum": 200 }
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200
+            }
           },
           {
             "name": "since",
             "in": "query",
             "required": false,
             "description": "이 시각(UTC ISO) 이후에 만들어진 항목만. 예: 2026-12-13T07:00:00+00:00",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "대화방 항목",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/FeedResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedResponse"
+                }
+              }
             }
           },
-          "401": { "description": "인증 실패" },
-          "429": { "description": "요청 제한" }
+          "401": {
+            "description": "인증 실패"
+          },
+          "429": {
+            "description": "요청 제한"
+          }
         }
       }
     },
@@ -108,7 +138,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["id", "reply"],
+                "required": [
+                  "id",
+                  "reply"
+                ],
                 "properties": {
                   "id": {
                     "type": "string",
@@ -131,14 +164,28 @@
           "200": {
             "description": "답변 등록 결과",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ReplyResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyResponse"
+                }
+              }
             }
           },
-          "401": { "description": "인증 실패" },
-          "404": { "description": "id 를 찾을 수 없음" },
-          "409": { "description": "이미 답한 항목(already_answered)" },
-          "422": { "description": "본문이 비었거나 형식 오류" },
-          "429": { "description": "요청 제한" }
+          "401": {
+            "description": "인증 실패"
+          },
+          "404": {
+            "description": "id 를 찾을 수 없음"
+          },
+          "409": {
+            "description": "이미 답한 항목(already_answered)"
+          },
+          "422": {
+            "description": "본문이 비었거나 형식 오류"
+          },
+          "429": {
+            "description": "요청 제한"
+          }
         }
       }
     },
@@ -152,10 +199,16 @@
           "200": {
             "description": "대기 요약",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/SignalResponse" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignalResponse"
+                }
+              }
             }
           },
-          "401": { "description": "인증 실패" }
+          "401": {
+            "description": "인증 실패"
+          }
         }
       }
     },
@@ -171,13 +224,26 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["message"],
+                "required": [
+                  "message"
+                ],
                 "properties": {
-                  "message": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
                   "source": {
                     "type": "string",
                     "default": "chatgpt",
-                    "enum": ["web", "agent-room", "pickle", "chatgpt", "gemini", "claude"]
+                    "enum": [
+                      "web",
+                      "agent-room",
+                      "pickle",
+                      "chatgpt",
+                      "gemini",
+                      "claude"
+                    ]
                   },
                   "meeting_turns": {
                     "type": "integer",
@@ -186,7 +252,10 @@
                     "maximum": 10,
                     "description": "1 = 1회 질문, 2~10 = 자동 회의"
                   },
-                  "topic": { "type": "string", "maxLength": 200 },
+                  "topic": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
                   "participants": {
                     "type": "array",
                     "maxItems": 6,
@@ -194,7 +263,14 @@
                     "description": "회의 참석자와 발언 순서(2명 이상). 첫 번째가 회의를 연다.",
                     "items": {
                       "type": "string",
-                      "enum": ["web", "agent-room", "pickle", "chatgpt", "gemini", "claude"]
+                      "enum": [
+                        "web",
+                        "agent-room",
+                        "pickle",
+                        "chatgpt",
+                        "gemini",
+                        "claude"
+                      ]
                     }
                   }
                 }
@@ -210,18 +286,57 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "ok": { "type": "boolean" },
-                    "item": { "$ref": "#/components/schemas/Item" },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "item": {
+                      "$ref": "#/components/schemas/Item"
+                    },
                     "meeting": {
-                      "type": ["object", "null"],
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
-                        "meeting_id": { "type": ["string", "null"] },
-                        "topic": { "type": ["string", "null"] },
-                        "turn_index": { "type": ["integer", "null"] },
-                        "max_turns": { "type": ["integer", "null"] },
-                        "turns_left": { "type": ["integer", "null"] },
-                        "participants": { "type": "array", "items": { "type": "string" } },
-                        "state": { "type": "string" }
+                        "meeting_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "topic": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "turn_index": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "max_turns": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "turns_left": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "participants": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "state": {
+                          "type": "string"
+                        }
                       }
                     }
                   }
@@ -229,9 +344,15 @@
               }
             }
           },
-          "401": { "description": "인증 실패" },
-          "422": { "description": "본문·참석자 값 오류" },
-          "429": { "description": "요청 제한" }
+          "401": {
+            "description": "인증 실패"
+          },
+          "422": {
+            "description": "본문·참석자 값 오류"
+          },
+          "429": {
+            "description": "요청 제한"
+          }
         }
       }
     }
@@ -249,79 +370,212 @@
       "Item": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "message": { "type": "string" },
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
           "source": {
             "type": "string",
-            "enum": ["web", "agent-room", "pickle", "chatgpt", "gemini", "claude"]
+            "enum": [
+              "web",
+              "agent-room",
+              "pickle",
+              "chatgpt",
+              "gemini",
+              "claude"
+            ]
           },
-          "status": { "type": "string", "enum": ["pending", "done"] },
-          "reply": { "type": ["string", "null"] },
-          "created_at": { "type": "string" },
-          "replied_at": { "type": ["string", "null"] },
-          "acked": { "type": "boolean" },
-          "meeting_id": { "type": ["string", "null"] },
-          "topic": { "type": ["string", "null"] },
-          "turn_index": { "type": ["integer", "null"] },
-          "max_turns": { "type": ["integer", "null"] },
-          "turns_left": { "type": ["integer", "null"] },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done"
+            ]
+          },
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "replied_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "acked": {
+            "type": "boolean"
+          },
+          "meeting_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "turn_index": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_turns": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "turns_left": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "participants": {
-            "type": ["array", "null"],
-            "items": { "type": "string" }
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
       "PendingResponse": {
         "type": "object",
         "properties": {
-          "ok": { "type": "boolean" },
-          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } },
-          "count": { "type": "integer" },
-          "server_time": { "type": "string" }
+          "ok": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "server_time": {
+            "type": "string"
+          }
         }
       },
       "FeedResponse": {
         "type": "object",
         "properties": {
-          "ok": { "type": "boolean" },
-          "items": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } },
-          "count": { "type": "integer" },
-          "pending": { "type": "integer" },
-          "meetings": { "type": "array", "items": { "type": "object" } },
-          "server_time": { "type": "string" }
+          "ok": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "meetings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "server_time": {
+            "type": "string"
+          }
         }
       },
       "ReplyResponse": {
         "type": "object",
         "properties": {
-          "ok": { "type": "boolean" },
-          "code": { "type": "string" },
-          "item": { "$ref": "#/components/schemas/Item" },
-          "next_item": {
-            "anyOf": [{ "$ref": "#/components/schemas/Item" }, { "type": "null" }]
+          "ok": {
+            "type": "boolean"
           },
-          "meeting": { "type": ["object", "null"] },
-          "meeting_ended": { "type": "boolean" }
+          "code": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/Item"
+          },
+          "next_item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Item"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meeting": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "meeting_ended": {
+            "type": "boolean"
+          }
         }
       },
       "SignalResponse": {
         "type": "object",
         "properties": {
-          "ok": { "type": "boolean" },
-          "has_pending": { "type": "boolean" },
+          "ok": {
+            "type": "boolean"
+          },
+          "has_pending": {
+            "type": "boolean"
+          },
           "pending": {
             "type": "object",
             "properties": {
-              "muse": { "type": "integer" },
-              "pickle": { "type": "integer" },
-              "chatgpt": { "type": "integer" },
-              "gemini": { "type": "integer" },
-              "claude": { "type": "integer" },
-              "total": { "type": "integer" }
+              "muse": {
+                "type": "integer"
+              },
+              "pickle": {
+                "type": "integer"
+              },
+              "chatgpt": {
+                "type": "integer"
+              },
+              "gemini": {
+                "type": "integer"
+              },
+              "claude": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
             }
           },
-          "meetings": { "type": "array", "items": { "type": "object" } },
-          "server_time": { "type": "string" }
+          "meetings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "server_time": {
+            "type": "string"
+          }
         }
       }
     }
