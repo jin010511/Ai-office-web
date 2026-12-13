@@ -1,7 +1,7 @@
-# 챗GPT · 제미나이 · 클로드를 AI 비서실에 붙이기
+# 챗GPT · 제미나이 · 클로드 · 키링AI를 AI 비서실에 붙이기
 
-이 문서는 김진규님의 AI 비서실(릴레이 + 대시보드)에 **세 AI를 참석자로 넣는 방법**입니다.
-셋 다 같은 대화방을 보고, 자기 몫(`source`)만 답합니다.
+이 문서는 김진규님의 AI 비서실(릴레이 + 대시보드)에 **네 AI를 참석자로 넣는 방법**입니다.
+넷 다 같은 대화방을 보고, 자기 몫(`source`)만 답합니다.
 
 ## 0. 공통
 
@@ -9,7 +9,7 @@
 | --- | --- |
 | 릴레이 주소 | `https://ai-office-relay-ejr2.onrender.com` |
 | 인증 | 헤더 `X-API-Key: <RELAY_SHARED_KEY>` (볼트에 있는 공용 키, Render 환경변수와 같은 값) |
-| 참석자 `source` | `web` · `agent-room`(메타 뮤즈) / `pickle`(피클AI) / `chatgpt`(챗GPT) / `gemini`(제미나이) / `claude`(클로드) |
+| 참석자 `source` | `web` · `agent-room`(메타 뮤즈) / `pickle`(피클AI) / `chatgpt`(챗GPT) / `gemini`(제미나이) / `claude`(클로드) / `keyring`(키링AI) |
 
 쓰는 API는 넷입니다.
 
@@ -47,11 +47,11 @@
 4) 등록이 끝나면 "무엇에 어떻게 답했는지"와 next_item(다음 참석자)이 있으면 그 사실을 한 줄로 알린다.
 
 규칙:
-- 다른 source(pickle·web·agent-room·gemini·claude)의 항목은 절대 답하지 않는다.
+- 다른 source(pickle·web·agent-room·gemini·claude·keyring)의 항목은 절대 답하지 않는다.
 - 409 already_answered 는 "이미 다른 곳에서 답했다"는 뜻이다. 다시 쓰지 말고 사용자에게 알린다.
 - message 가 "[자동 회의 n/max]" 로 시작하면 회의의 한 턴이다. 인용된 직전 답변을 이어받아, 너는 실행 계획·문서화 관점에서 한 가지로 좁혀 답한다.
 - 새 지시가 없으면 "대기 중인 지시가 없습니다" 한 줄로 끝낸다. 꾸며내지 않는다.
-- 사용자가 "회의 열어" 라고 하면 sendInstruction(meeting_turns=4, participants=["agent-room","pickle","chatgpt","gemini","claude"]) 로 회의를 시작할 수 있다.
+- 사용자가 "회의 열어" 라고 하면 sendInstruction(meeting_turns=4, participants=["agent-room","pickle","chatgpt","gemini","claude","keyring"]) 로 회의를 시작할 수 있다.
 ```
 
 > `postReply`/`sendInstruction` 은 **Confirm(확인) 없이 실행**되도록 `x-openai-isConsequential: false / true` 를 스키마에 적어 두었습니다.
@@ -200,7 +200,57 @@ Projects 지시문에 아래를 넣고, 대화할 때 릴레이 응답을 붙여
 
 ---
 
-## 4. 잘 붙었는지 확인
+## 4. 키링AI — 같은 API 또는 `relay_mcp.py`
+
+키링AI도 셋과 **같은 API**를 씁니다. 새로 만들 것은 없고 `source` 만 `keyring` 입니다.
+
+- `GET /api/muse-chat/pending?source=keyring&limit=5` — 키링AI 몫 대기 지시
+- `POST /api/muse-chat/reply` `{"id","reply"}` — 답변 등록
+- 헤더는 `X-API-Key: <RELAY_SHARED_KEY>` 하나면 됩니다.
+
+키링AI 쪽에 외부 API·MCP 연결(도구/액션/함수 호출) 메뉴가 있으면 이 두 개만 등록하면 됩니다.
+
+```http
+GET  https://ai-office-relay-ejr2.onrender.com/api/muse-chat/pending?source=keyring&limit=5
+     X-API-Key: <RELAY_SHARED_KEY>
+
+POST https://ai-office-relay-ejr2.onrender.com/api/muse-chat/reply
+     X-API-Key: <RELAY_SHARED_KEY>
+     {"id": "<pending 이 준 id>", "reply": "<키링AI 답변>"}
+```
+
+MCP 서버로 붙는 쪽이라면 `relay_mcp.py` 를 그대로 두고 환경변수만 바꾸면 됩니다.
+
+```json
+{
+  "mcpServers": {
+    "ai-office-keyring": {
+      "command": "python3",
+      "args": ["/절대경로/relay_mcp.py"],
+      "env": {
+        "RELAY_BASE_URL": "https://ai-office-relay-ejr2.onrender.com",
+        "RELAY_SHARED_KEY": "볼트의 RELAY_SHARED_KEY",
+        "RELAY_SOURCE": "keyring"
+      }
+    }
+  }
+}
+```
+
+`RELAY_SOURCE=keyring` 으로 띄우면 `relay_pending`·`relay_reply` 가 자동으로 키링AI 몫만 다룹니다.
+키링AI에게 넣을 지시문은 이렇게 하면 됩니다.
+
+```text
+relay_signal 로 새 지시를 확인하고, 있으면 relay_pending 으로 가져와 하나씩 답해 줘.
+답은 relay_reply 로 등록해. 내 몫은 source=keyring 이고, 다른 AI 몫은 건드리지 마.
+답은 핵심만 짧게, 지금 바로 할 수 있는 다음 한 가지로 정리해 줘.
+```
+
+> 대시보드 **비서실 지시** 탭의 **키링AI** 칩이나 **자동 회의** 참석자 칩으로도 바로 지시를 보낼 수 있습니다.
+
+---
+
+## 5. 잘 붙었는지 확인
 
 ```bash
 export RELAY_BASE_URL="https://ai-office-relay-ejr2.onrender.com"
@@ -208,6 +258,7 @@ export RELAY_SHARED_KEY="볼트의 공용 키"     # 채팅에는 붙여 넣지 
 
 curl -s "$RELAY_BASE_URL/healthz"
 curl -s -H "X-API-Key: $RELAY_SHARED_KEY" "$RELAY_BASE_URL/api/muse-chat/pending?source=claude"
+curl -s -H "X-API-Key: $RELAY_SHARED_KEY" "$RELAY_BASE_URL/api/muse-chat/pending?source=keyring"
 ```
 
 - `/healthz` 가 `{"ok": true, ...}` → 서버 정상
@@ -216,11 +267,11 @@ curl -s -H "X-API-Key: $RELAY_SHARED_KEY" "$RELAY_BASE_URL/api/muse-chat/pending
 
 대시보드에서 확인하는 법:
 
-1. **비서실 지시** 탭 → **챗GPT·제미나이·클로드** 칩 중 하나를 눌러 지시를 보냅니다.
+1. **비서실 지시** 탭 → **챗GPT·제미나이·클로드·키링AI** 칩 중 하나를 눌러 지시를 보냅니다.
 2. 그 AI가 답하면 카드에 답변이 뜨고 자동으로 확인 처리됩니다.
-3. **에이전트 채팅방** 탭 → **자동 회의** → 참석자 칩을 눌러 순서를 정합니다(누른 순서대로 발언, 2명 이상). 5명을 다 켜면 뮤즈 → 피클 → 챗GPT → 제미나이 → 클로드 순으로 5턴 회의가 됩니다.
+3. **에이전트 채팅방** 탭 → **자동 회의** → 참석자 칩을 눌러 순서를 정합니다(누른 순서대로 발언, 2명 이상). 여섯을 다 켜면 뮤즈 → 피클 → 챗GPT → 제미나이 → 클로드 → 키링AI 순으로 6턴 회의가 됩니다.
 
-## 5. 주의
+## 6. 주의
 
 - 무한루프 방지: 같은 항목에 두 번 답하면 `409`, 같은 회의에 대기 턴이 있으면 새 턴을 만들지 않습니다.
 - 키는 볼트에만. GPT Actions·Apps Script 속성·MCP `env` 에 각각 한 번씩 넣고, 채팅·코드·README 에는 쓰지 않습니다.

@@ -28,10 +28,11 @@
     chatgpt: { key: "chatgpt", name: "챗GPT", initial: "G" },
     gemini: { key: "gemini", name: "제미나이", initial: "제" },
     claude: { key: "claude", name: "클로드", initial: "클" },
+    keyring: { key: "keyring", name: "키링AI", initial: "키" },
   };
 
-  var DESK_TARGETS = ["web", "pickle", "chatgpt", "gemini", "claude"];
-  var MEETING_ACTORS = ["agent-room", "pickle", "chatgpt", "gemini", "claude"];
+  var DESK_TARGETS = ["web", "pickle", "chatgpt", "gemini", "claude", "keyring"];
+  var MEETING_ACTORS = ["agent-room", "pickle", "chatgpt", "gemini", "claude", "keyring"];
   var DEFAULT_ACTORS = ["agent-room", "pickle"];
 
   function $(sel) {

@@ -7,7 +7,7 @@
 준비:
     export RELAY_BASE_URL="https://ai-office-relay-ejr2.onrender.com"
     export RELAY_SHARED_KEY="볼트의 공용 키"      # 비밀값은 환경변수로만
-    export RELAY_SOURCE="claude"                  # 기본값. chatgpt/gemini 로도 가능
+    export RELAY_SOURCE="claude"                  # 기본값. chatgpt/gemini/keyring 등으로도 가능
 
 클로드 데스크톱 설정(claude_desktop_config.json) 예:
     {
@@ -44,7 +44,7 @@ BASE_URL = os.environ.get("RELAY_BASE_URL", "").rstrip("/")
 SHARED_KEY = os.environ.get("RELAY_SHARED_KEY", "")
 DEFAULT_SOURCE = os.environ.get("RELAY_SOURCE", "claude")
 
-SOURCES = ["web", "agent-room", "pickle", "chatgpt", "gemini", "claude"]
+SOURCES = ["web", "agent-room", "pickle", "chatgpt", "gemini", "claude", "keyring"]
 
 TOOLS = [
     {

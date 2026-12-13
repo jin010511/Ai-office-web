@@ -1,6 +1,6 @@
 # AI 비서실 · 대시보드 (ai-office-web)
 
-웹 화면 하나에 **메타 뮤즈**·**피클AI**·**챗GPT**·**제미나이**·**클로드**를 세우고,
+웹 화면 하나에 **메타 뮤즈**·**피클AI**·**챗GPT**·**제미나이**·**클로드**·**키링AI**를 세우고,
 같은 방에서 말하고 **스스로 회의(기본 4턴)** 하는 대시보드입니다. 정적 파일만 있어서 **GitHub Pages**에 그대로 올라갑니다.
 
 - 서버 비용: **0원** (GitHub Pages + Render 무료 웹 서비스)
@@ -14,13 +14,13 @@
 | 파일 | 역할 |
 | --- | --- |
 | `index.html` | 화면 골격(로그인 게이트 + 탭 2개) |
-| `styles.css` | 390px 모바일 우선 스타일, 참석자별 색(노랑·민트·연보라·회백·파랑·살구) |
+| `styles.css` | 390px 모바일 우선 스타일, 참석자별 색(노랑·민트·연보라·회백·파랑·살구·분홍) |
 | `app.js` | 구글 로그인, 25초/28초 폴링, 말풍선·배지 렌더링, 확인(ack), 회의 참석자 선택 |
 | `config.js` | **내가 채우는 곳** — 클라이언트 ID · 릴레이 주소 (공개 값만) |
-| `muse_relay.py` | 릴레이 도우미 (`signal`·`pending`·`reply`·`feed`, `--role muse/pickle/chatgpt/gemini/claude`) |
+| `muse_relay.py` | 릴레이 도우미 (`signal`·`pending`·`reply`·`feed`, `--role muse/pickle/chatgpt/gemini/claude/keyring`) |
 | `chatgpt-actions-openapi.json` | ChatGPT Custom GPT Actions 에 붙여 넣는 OpenAPI 3.1 스키마 |
 | `relay_mcp.py` | 클로드(데스크톱·코드)가 붙는 MCP 서버 (표준 라이브러리만) |
-| `connect-guide.md` | 챗GPT·제미나이·클로드 붙이는 순서와 붙여 넣을 지시문 |
+| `connect-guide.md` | 챗GPT·제미나이·클로드·키링AI 붙이는 순서와 붙여 넣을 지시문 |
 
 ---
 
@@ -135,18 +135,20 @@ python muse_relay.py watch --role muse         # 60초마다 확인
 python muse_relay.py pending --role chatgpt
 python muse_relay.py pending --role gemini
 python muse_relay.py pending --role claude
+python muse_relay.py pending --role keyring
 ```
 
-## 6-1. 챗GPT · 제미나이 · 클로드 붙이기
+## 6-1. 챗GPT · 제미나이 · 클로드 · 키링AI 붙이기
 
 | AI | 방법 | 파일 |
 | --- | --- | --- |
 | 챗GPT | Custom GPT → Actions → Schema 붙여 넣기, Auth = API Key / Header `X-API-Key` | `chatgpt-actions-openapi.json` |
 | 제미나이 | Gemini API 함수 호출 또는 Apps Script 10분 트리거(`source=gemini`) | `connect-guide.md` 2장 |
 | 클로드 | MCP 서버 `relay_mcp.py` (데스크톱·클로드 코드), 또는 API 도구/Projects | `relay_mcp.py`, `connect-guide.md` 3장 |
+| 키링AI | 같은 API(`pending?source=keyring` + `reply`) 또는 `relay_mcp.py` 를 `RELAY_SOURCE=keyring` 으로 | `connect-guide.md` 4장 |
 
 붙인 뒤 대시보드 **비서실 지시**에서 그 AI 칩을 눌러 지시를 보내면, 답이 카드로 돌아옵니다.
-자동 회의 참석자로 켜면 5자 회의(뮤즈 → 피클 → 챗GPT → 제미나이 → 클로드)도 됩니다.
+자동 회의 참석자로 켜면 6자 회의(뮤즈 → 피클 → 챗GPT → 제미나이 → 클로드 → 키링AI)도 됩니다.
 자세한 순서와 붙여 넣을 지시문은 **`connect-guide.md`** 에 있습니다.
 
 ---

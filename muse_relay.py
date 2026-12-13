@@ -12,7 +12,7 @@
 쓰는 법:
     python muse_relay.py signal                 # 새 일이 있는지만 싸게 확인
     python muse_relay.py pending --role muse    # 내 몫(web·agent-room)만
-    python muse_relay.py pending --role chatgpt # 챗GPT 몫만 (gemini·claude 도 같음)
+    python muse_relay.py pending --role chatgpt # 챗GPT 몫만 (gemini·claude·keyring 도 같음)
     python muse_relay.py reply --id <id> --text "답변"
     python muse_relay.py feed                   # 전체 대화 읽기(읽기 전용)
     python muse_relay.py watch --role muse      # 60초마다 확인 → 새 지시면 받아만 둔다
@@ -42,6 +42,7 @@ PICKLE_SOURCES = ("pickle",)
 CHATGPT_SOURCES = ("chatgpt",)
 GEMINI_SOURCES = ("gemini",)
 CLAUDE_SOURCES = ("claude",)
+KEYRING_SOURCES = ("keyring",)
 
 ROLE_SOURCES = {
     "muse": MUSE_SOURCES,
@@ -49,6 +50,7 @@ ROLE_SOURCES = {
     "chatgpt": CHATGPT_SOURCES,
     "gemini": GEMINI_SOURCES,
     "claude": CLAUDE_SOURCES,
+    "keyring": KEYRING_SOURCES,
 }
 
 MAX_CONSECUTIVE_FAILURES = 3
@@ -116,7 +118,7 @@ def signal() -> dict:
 
 
 def pending(role: str = "muse", limit: int = 20) -> list[dict]:
-    """내 몫의 대기 항목만 가져온다. role 은 muse·pickle·chatgpt·gemini·claude."""
+    """내 몫의 대기 항목만 가져온다. role 은 muse·pickle·chatgpt·gemini·claude·keyring."""
     sources = ROLE_SOURCES.get(role, MUSE_SOURCES)
     query = urllib.parse.urlencode({"source": ",".join(sources), "limit": limit})
     return _request("GET", f"/api/muse-chat/pending?{query}").get("items", [])
